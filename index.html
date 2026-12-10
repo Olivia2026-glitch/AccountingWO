@@ -53,7 +53,7 @@ input,select,.b{font:inherit;width:100%;padding:11px;border-radius:12px;border:1
 const CAT={"孩子":["🧒","#d9b98f",["學雜費","冬夏令營","才藝課","雜","衣物","醫療"]],"食品酒水":["🍜","#c9928a",["早餐","午餐","晚餐","食材","水果零食","飲料"]],"醫療保健":["💊","#8fb09f",["中醫","勞健保費","健康食品"]],"休閒娛樂":["🎡","#a99bb8",["旅遊度假","休閒玩樂","穿著衣物","運動健身","小確幸敗家"]],"居家物業":["🏠","#7f9ab0",["日常用品","家電","水電瓦斯","稅金"]],"人情往來":["🎁","#c9a0b0",["送禮請客","尊親費用","慈善捐款"]],"進修學習":["📚","#8bb0c2",["上課進修","考試","書報雜誌"]],"行車交通":["🚗","#8d9aa8",["汽機車加油費","汽機車保養","停車費","汽機車保險"]],"手機費":["📱","#b5bd8f",[]],"自由花費":["🎈","#c4a4a0",["O自由花費","W自由花費"]],"其他雜項":["📦","#b8afa6",[]]};
 const INC=["月薪","獎金","兼職","中獎","投資","其他"];const PAL=["#7f9ab0","#8fb09f","#c9a0b0","#d9b98f","#a99bb8","#8bb0c2"];
 const info=t=>t.type==="in"?["💰","#7f9fb5"]:(CAT[t.cat]||CAT["其他雜項"]);
-const S={tab:"home",ym:new Date().toISOString().slice(0,7),sm:"m",yr:new Date().getFullYear(),open:{},tx:[],priv:[],agg:{},role:null,ht:"out",sv:"ol",privReady:false,aggReady:false,cfg:{budget:0,carrier:"",cards:[]},me:null,names:{},db:null,ready:false,err:""};
+const S={tab:"home",ym:(()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")})(),sm:"m",yr:new Date().getFullYear(),open:{},tx:[],priv:[],agg:{},role:null,ht:"out",sv:"ol",privReady:false,aggReady:false,cfg:{budget:0,carrier:"",cards:[]},me:null,names:{},db:null,ready:false,err:""};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt=n=>"$"+Math.round(n).toLocaleString("en-US");
@@ -100,7 +100,7 @@ return `<div class="hd"><div class="seg" style="background:#fff3"><button data-s
 function sett(){const cs=S.cfg.cards||[];return `<div class="sc"><div class="card"><h2>每月預算</h2><input id="bud" type="number" inputmode="numeric" placeholder="例如 30000" value="${esc(S.cfg.budget||"")}"><div class="b" id="sb">儲存預算</div></div>
 <div class="card"><h2>各類別月預算（留空＝不設定）</h2>${Object.keys(CAT).map(k=>`<div class="row"><div class="g">${CAT[k][0]} ${esc(k)}</div><input class="cbi" data-cb="${esc(k)}" type="number" inputmode="numeric" placeholder="0" value="${esc((S.cfg.cb||{})[k]||"")}" style="width:120px;margin:0;text-align:right"></div>`).join("")}<div class="b" id="scb" style="margin-top:8px">儲存類別預算</div></div>
 <div class="card"><h2>信用卡清單</h2>${cs.map((c,k)=>`<div class="row"><div class="g">💳 ${esc(c)}</div><div class="mut" data-dc="${k}" style="padding:6px">刪除</div></div>`).join("")}<input id="nc" placeholder="新增卡片，例如 國泰 CUBE"><div class="b" id="ac">新增卡片</div></div>
-<div class="card"><h2>手機載具</h2><input id="car" placeholder="/ABC1234" maxlength="8" value="${esc(S.cfg.carrier)}"><div class="b s" id="sc">儲存載具條碼</div><h2>匯入 CSV</h2><div class="mut" style="margin-bottom:6px">可匯入本站匯出的 CSV、其他記帳 App 的 CSV，或財政部電子發票平台的消費明細。第一列需為標題，必填「日期」「金額」；選填「收支」「大類」「細項」「付款方式」「備註」。重複的紀錄會自動略過。</div><input type="file" id="csv" accept=".csv,text/csv"><div class="mut" id="cm"></div></div>
+<div class="card"><h2>匯入 CSV</h2><div class="mut" style="margin-bottom:6px">可匯入 CWMoney 匯出的 CSV，或本站匯出的檔案（單次最多 5000 筆）。每個月都可以重複匯入，已存在的紀錄會自動略過。第一列需為標題，必填「日期」「金額」。</div><input type="file" id="csv" accept=".csv,text/csv"><div class="mut" id="cm"></div></div>
 ${S.dl?`<div class="card"><h2>匯出 Excel</h2><div class="b" id="exm">匯出本月（${esc(S.ym)}）</div><div class="b s" id="exall">匯出全部紀錄</div><div class="mut" id="xm" style="margin-top:6px">含明細、分類統計、月統計三個工作表。</div></div>`:""}<div class="card"><div class="mut">${S.ready?"已連線，兩人資料即時同步。"+(S.role?"（你是 "+S.role+"）":""):"尚未連線同步（"+esc(S.err||"載入中")+"）"}</div><div class="b s" id="so" style="margin-top:8px">登出</div></div></div>`}
 function render(){$("#app").innerHTML=S.tab==="home"?home():S.tab==="stat"?stat():sett();$("#fab").classList.toggle("hide",S.tab!=="home")}
 function openForm(t){const f=t?{...t,amt:String(t.amount)}:{type:"out",amt:"",cat:"食品酒水",sub:"",pay:"現金",note:"",date:today()};
@@ -149,33 +149,47 @@ async function del(p){S.tx=S.tx.filter(x=>"tx/"+x.id!==p);S.priv=S.priv.filter(x
 function syncAgg(){if(!S.role||!S.db||!S.privReady||!S.aggReady)return;const m={};S.priv.forEach(t=>{if(t.type!=="in"){const k=t.date.slice(0,7);m[k]=(m[k]||0)+t.amount}});
 Object.values(S.agg).forEach(a=>{if(a.role===S.role&&!(a.ym in m))m[a.ym]=0});
 Object.entries(m).forEach(([ym,v])=>{const total=Math.round(v*100)/100,id=S.role+"_"+ym,cur=S.agg[id];if(cur?+cur.total===total:total===0)return;const d={role:S.role,ym,total,ts:Date.now()};S.agg[id]=d;S.db.doc("agg/"+id).set(d).catch(()=>{})})}
-function parseCSV(s){const rows=[];let r=[],c="",q=false;for(let i=0;i<s.length;i++){const ch=s[i];if(q){if(ch==='"'){if(s[i+1]==='"'){c+='"';i++}else q=false}else c+=ch}else if(ch==='"')q=true;else if(ch===","){r.push(c);c=""}else if(ch==="\n"||ch==="\r"){if(ch==="\r"&&s[i+1]==="\n")i++;r.push(c);c="";if(r.some(x=>x))rows.push(r);r=[]}else c+=ch}r.push(c);if(r.some(x=>x))rows.push(r);return rows}
+function parseCSV(s,dl=","){const rows=[];let r=[],c="",q=false;for(let i=0;i<s.length;i++){const ch=s[i];if(q){if(ch==='"'){if(s[i+1]==='"'){c+='"';i++}else q=false}else c+=ch}else if(ch==='"')q=true;else if(ch===dl){r.push(c);c=""}else if(ch==="\n"||ch==="\r"){if(ch==="\r"&&s[i+1]==="\n")i++;r.push(c);c="";if(r.some(x=>x))rows.push(r);r=[]}else c+=ch}r.push(c);if(r.some(x=>x))rows.push(r);return rows}
 const hc=k=>Object.prototype.hasOwnProperty.call(CAT,k);
-async function importCSV(f){const rows=parseCSV((await f.text()).replace(/^\uFEFF/,"")),h=(rows[0]||[]).map(x=>x.trim()),ix=re=>h.findIndex(x=>re.test(x));
-const iD=ix(/日期/),iA=ix(/金額|總計/),iT=ix(/收支|類型|收入\/支出/),iC=ix(/大類|類別|分類/),iS=ix(/細項|子類/),iP=ix(/付款|支付|帳戶/),iN=ix(/備註|店|賣方|名稱|品名/),iI=ix(/發票/);
-if(iD<0||iA<0){$("#cm").textContent="找不到「日期」或「金額」欄位，請確認第一列是標題。";return}
-const subOf=Object.create(null);Object.keys(CAT).forEach(k=>CAT[k][2].forEach(s=>{subOf[s]=subOf[s]||k}));
-const seen={},have=new Set(S.cfg.cards||[]),add=[];let n=0,skip=0;
-for(const r of rows.slice(1)){const g=i=>i>=0?(r[i]||"").trim():"";
-const amount=Math.abs(parseFloat(g(iA).replace(/[^\d.\-]/g,""))),dm=g(iD).match(/(\d{4})[\/\-年.]?(\d{1,2})[\/\-月.]?(\d{1,2})/);if(!amount||!dm){skip++;continue}
-const date=`${dm[1]}-${dm[2].padStart(2,"0")}-${dm[3].padStart(2,"0")}`,type=/收入|^in$/i.test(g(iT))?"in":"out";
-let cat=g(iC),sub=g(iS),note=g(iN);
-if(type==="in"){cat="收入";if(!INC.includes(sub))sub=""}
-else{if(!hc(cat)){if(subOf[cat]){sub=sub||cat;cat=subOf[cat]}else if(subOf[sub])cat=subOf[sub];else{if(cat&&!note)note=cat;cat="其他雜項"}}if(!CAT[cat][2].includes(sub))sub=""}
-const inv=g(iI).replace(/\W/g,""),pay=(inv?"載具":g(iP)||"現金").slice(0,20);
-if(pay!=="現金"&&pay!=="載具"&&!have.has(pay)){have.add(pay);add.push(pay)}
-let id;if(inv)id="inv"+inv;else{const s=[date,amount,type,cat,sub,note,pay].join("|");let hh=5381;for(const c of s)hh=((hh*33)^c.codePointAt(0))>>>0;id="i"+hh.toString(36)+"_"+(seen[s]=(seen[s]||0)+1)}
-if(allTx().some(x=>x.id===id)){skip++;continue}
-const pr=cat==="自由花費"&&type==="out"&&S.role;if(cat==="自由花費"&&!pr)cat="其他雜項";if(pr)sub=S.role+"自由花費";
-await save(pr?"priv"+S.role+"/"+id:"tx/"+id,{id,type,amount,cat,sub,pay,note:note.slice(0,100),date,uid:S.me||"local",ts:Date.now()+n});n++}
-if(add.length){S.cfg={...S.cfg,cards:[...(S.cfg.cards||[]),...add]};await cfgSave()}
-const el=$("#cm");if(el)el.textContent=`已匯入 ${n} 筆，略過 ${skip} 筆（重複或格式不符）`+(add.length?`；新增付款方式：${add.join("、")}`:"")}
-async function importCSVold(f){const rows=parseCSV((await f.text()).replace(/^\uFEFF/,"")),h=rows[0]||[],ix=re=>h.findIndex(x=>re.test(x)),iD=ix(/日期/),iA=ix(/金額|總計/),iN=ix(/店|賣方|名稱|品名/),iI=ix(/發票號碼|發票/);
-if(iD<0||iA<0){$("#cm").textContent="找不到「日期」或「金額」欄位。";return}
-let n=0;for(const r of rows.slice(1)){const amount=Math.abs(parseFloat((r[iA]||"").replace(/[^\d.]/g,""))),m=(r[iD]||"").match(/(\d{4})[\/\-年]?(\d{1,2})[\/\-月]?(\d{1,2})/);if(!amount||!m)continue;
-const inv=iI>=0?(r[iI]||"").replace(/\W/g,""):"",id=inv?"inv"+inv:"c"+Date.now().toString(36)+n;if(S.tx.some(x=>x.id===id))continue;
-await save("tx/"+id,{id,type:"out",amount,cat:"其他雜項",sub:"",pay:"載具",note:(r[iN]||"載具消費").trim(),date:`${m[1]}-${m[2].padStart(2,"0")}-${m[3].padStart(2,"0")}`,uid:S.me||"local",ts:Date.now()+n});n++}
-$("#cm").textContent=`已匯入 ${n} 筆（類別預設「其他雜項」，可點明細修改）`}
+const ALIAS={"交流通訊":"手機費","電話費":"手機費","手機":"手機費","通訊":"手機費","金融保險":"其他雜項","其他":"其他雜項","雜項":"其他雜項"};
+const INCMAP={"薪資":"月薪","薪水":"月薪","月薪":"月薪","獎金":"獎金","年終":"獎金","兼職":"兼職","打工":"兼職","中獎":"中獎","投資":"投資","利息":"投資","股利":"投資","股息":"投資"};
+async function importCSV(f){const say=m=>{const e=$("#cm");if(e)e.textContent=m};
+try{say("讀取檔案中…");const buf=await f.arrayBuffer();let txt;try{txt=new TextDecoder("utf-8",{fatal:true}).decode(buf)}catch(_){txt=new TextDecoder("big5").decode(buf)}
+txt=txt.replace(/^\uFEFF/,"");const first=txt.split(/\r?\n/,1)[0]||"",dl=[",","\t",";"].map(c=>[c,first.split(c).length]).sort((a,b)=>b[1]-a[1])[0][0];
+const rows=parseCSV(txt,dl),h=(rows[0]||[]).map(x=>x.trim()),ix=re=>h.findIndex(x=>re.test(x));
+if(rows.length>5001){say("檔案超過 5000 筆，請分成多個檔案匯入。");return}
+let iD=ix(/日期|date/i),iA=ix(/金額|總計|amount/i),iT=ix(/收支|類型|收入\/支出|^type/i),iC=ix(/大類|主類|類別|分類|category/i);
+const iS=ix(/細項|子類|小類|sub/i),iP=ix(/付款|支付|帳戶|account/i),iN=ix(/備註|說明|店|品名|名稱|memo|note/i),iOut=ix(/^支出(金額)?$/),iIn=ix(/^收入(金額)?$/);
+if(iD<0||(iA<0&&iOut<0&&iIn<0)){say("找不到「日期」或「金額」欄位。偵測到的標題："+h.join("、").slice(0,150));return}
+if(iC>=0){const v=rows.slice(1,60).map(r=>(r[iC]||"").trim()).filter(Boolean);if(v.length&&v.filter(x=>/^(收入|支出|income|expense|轉帳|轉入|轉出)$/i.test(x)).length/v.length>=.8){if(iT<0)iT=iC;iC=ix(/大類|主類|分類|category/i);if(iC===iT)iC=-1}}
+const subOf=Object.create(null);Object.keys(CAT).forEach(k=>CAT[k][2].forEach(x=>{subOf[x]=subOf[x]||k}));
+const ids=new Set(allTx().map(x=>x.id)),seen={},have=new Set(S.cfg.cards||[]),add=[],ops=[];let n=0,skip=0,trans=0,k=0;
+const num=x=>Math.abs(parseFloat(String(x).replace(/[^\d.\-]/g,"")))||0;
+for(const r of rows.slice(1)){if(++k%200===0){say(`處理中… ${k}/${rows.length-1}`);await new Promise(z=>setTimeout(z))}
+const g=i=>i>=0?(r[i]||"").trim():"";
+const dm=g(iD).match(/(\d{4})[\/\-年.]?(\d{1,2})[\/\-月.]?(\d{1,2})/),tv=g(iT);if(/轉/.test(tv)){trans++;continue}
+let amount=0,type="out";if(iA>=0){amount=num(g(iA));type=/收入|income/i.test(tv)?"in":"out"}else{const oa=num(g(iOut)),ia=num(g(iIn));if(ia&&!oa){amount=ia;type="in"}else amount=oa}
+if(!amount||!dm){skip++;continue}
+const date=`${dm[1]}-${dm[2].padStart(2,"0")}-${dm[3].padStart(2,"0")}`;
+let cat=g(iC),sub=g(iS),note=g(iN);const sp=cat.split(/[>＞\/／]/).map(x=>x.trim());if(sp.length>1){cat=sp[0];sub=sub||sp[1]}
+if(ALIAS[cat])cat=ALIAS[cat];
+if(type==="out"&&iT<0&&INCMAP[cat]&&!hc(cat))type="in";
+if(type==="in"){const m2=INCMAP[sub]||INCMAP[cat]||INCMAP[note]||(INC.includes(sub)?sub:"其他");if(m2==="其他"&&!note){const o=sub||cat;if(o&&o!=="其他"&&o!=="收入")note=o}sub=m2;cat="收入"}
+else{if(!hc(cat)){if(subOf[cat]){sub=sub||cat;cat=subOf[cat]}else if(subOf[sub])cat=subOf[sub];else{if(cat&&!note)note=cat;cat="其他雜項"}}
+if(cat!=="自由花費"&&!CAT[cat][2].includes(sub))sub=""}
+const pr=cat==="自由花費"&&type==="out"&&S.role;if(cat==="自由花費"&&!pr)cat="其他雜項";if(pr)sub=S.role+"自由花費";else if(cat==="其他雜項"&&sub)sub="";
+const pay=(g(iP)||"現金").slice(0,20);if(pay!=="現金"&&!have.has(pay)){have.add(pay);add.push(pay)}
+const s2=[date,amount,type,cat,sub,note,pay].join("|");let hh=5381;for(const c of s2)hh=((hh*33)^c.codePointAt(0))>>>0;
+const id="i"+hh.toString(36)+"_"+(seen[s2]=(seen[s2]||0)+1);if(ids.has(id)){skip++;continue}ids.add(id);
+const rec={id,type,amount,cat,sub,pay,note:note.slice(0,100),date,uid:S.me||"local",ts:Date.now()+n};
+(pr?S.priv:S.tx).push(rec);ops.push([pr?"priv"+S.role+"/"+id:"tx/"+id,rec]);n++}
+if(!n){say(`沒有可匯入的新紀錄（略過 ${skip} 筆${trans?"，轉帳 "+trans+" 筆":""}）。偵測到的標題：${h.join("、").slice(0,120)}`);return}
+if(add.length){S.cfg={...S.cfg,cards:[...(S.cfg.cards||[]),...add]};ops.push(["settings/cfg",S.cfg])}
+say(`寫入中…共 ${n} 筆，請稍候`);
+if(S.db&&ops.length){if(S.db.batch)await S.db.batch(ops);else for(const[p,d]of ops)await S.db.doc(p).set(d)}
+render();syncAgg();
+say(`已匯入 ${n} 筆，略過 ${skip} 筆（已存在或格式不符）`+(trans?`，轉帳 ${trans} 筆未匯入`:"")+(add.length?`；新增付款方式：${add.join("、")}`:""))
+}catch(e){render();say("匯入失敗："+(e&&e.message||e)+"。請確認網路後重新整理再試。")}}
 const cfgSave=async b=>{await save("settings/cfg",S.cfg);if(b){const n=$("#"+b.id);if(n)n.textContent="已儲存 ✓"}};
 document.addEventListener("click",async e=>{const t=e.target,d=t.dataset||{};
 const nb=t.closest("nav button");
@@ -190,18 +204,19 @@ else if(t.closest(".row[data-id]")){const x=allTx().find(v=>v.id===t.closest(".r
 else if(t.id==="sb"){S.cfg={...S.cfg,budget:+$("#bud").value||0};cfgSave(t)}
 else if(t.id==="exall"||t.id==="exm")exportXlsx(t.id==="exm")
 else if(t.id==="scb"){const cb={};document.querySelectorAll(".cbi").forEach(i=>{const v=+i.value;if(v>0)cb[i.dataset.cb]=v});S.cfg={...S.cfg,cb};cfgSave(t)}
-else if(t.id==="sc"){S.cfg={...S.cfg,carrier:$("#car").value.trim().toUpperCase()};cfgSave(t)}
 else if(t.id==="ac"){const v=$("#nc").value.trim();if(v){S.cfg={...S.cfg,cards:[...(S.cfg.cards||[]),v]};await cfgSave();render()}}
 else if(d.dc!==undefined){S.cfg={...S.cfg,cards:S.cfg.cards.filter((_,k)=>k!==+d.dc)};await cfgSave();render()}});
 document.addEventListener("change",e=>{if(e.target.id==="csv"&&e.target.files[0])importCSV(e.target.files[0])});
 render();
 document.addEventListener("gesturestart",e=>e.preventDefault());
+let hiddenAt=0;document.addEventListener("visibilitychange",()=>{if(document.hidden){hiddenAt=Date.now();return}
+if(hiddenAt&&Date.now()-hiddenAt>600000){S.tab="home";S.ht="out";S.sm="m";S.ym=today().slice(0,7);S.yr=+S.ym.slice(0,4);close();render();document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x.dataset.t==="home"))}});
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import {getAuth,onAuthStateChanged,GoogleAuthProvider,signInWithPopup,signInWithRedirect,signOut} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import {initializeFirestore,persistentLocalCache,doc,setDoc,getDoc,deleteDoc,onSnapshot,collection} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import {initializeFirestore,persistentLocalCache,doc,setDoc,getDoc,deleteDoc,onSnapshot,collection,writeBatch} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import {firebaseConfig} from "./firebase-config.js";
 const app=initializeApp(firebaseConfig),auth=getAuth(app),fdb=initializeFirestore(app,{localCache:persistentLocalCache()});
 const L=document.getElementById("login"),idle=()=>document.getElementById("sheet").classList.contains("hide");
@@ -215,7 +230,7 @@ let unsubs=[];
 onAuthStateChanged(auth,async u=>{unsubs.forEach(f=>f());unsubs=[];
 if(!u){S.ready=false;S.db=null;S.role=null;showLogin();return}
 L.classList.add("hide");S.me=u.uid;S.names[u.uid]=u.displayName||"";S.priv=[];S.agg={};S.privReady=false;S.aggReady=false;
-S.db={doc:p=>({set:d=>setDoc(doc(fdb,p),d),delete:()=>deleteDoc(doc(fdb,p))})};S.dl={save:dlSave};
+S.db={doc:p=>({set:d=>setDoc(doc(fdb,p),d),delete:()=>deleteDoc(doc(fdb,p))}),batch:async ops=>{for(let q=0;q<ops.length;q+=400){const wb=writeBatch(fdb);ops.slice(q,q+400).forEach(([p,d])=>wb.set(doc(fdb,p),d));await wb.commit()}}};S.dl={save:dlSave};
 setDoc(doc(fdb,"members/"+u.uid),{name:u.displayName||"",ts:Date.now()}).catch(()=>{});
 let role=null;try{role=localStorage.getItem("role_"+u.uid)}catch(_){}
 if(!role){try{const r=await getDoc(doc(fdb,"roles/"+u.uid));if(r.exists())role=r.data().role}catch(_){}}

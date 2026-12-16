@@ -36,7 +36,7 @@ input,select,.b{font:inherit;width:100%;padding:11px;border-radius:12px;border:1
 .seg{display:flex;gap:6px;background:var(--bd);padding:3px;border-radius:12px}.seg button{flex:1;padding:8px;border-radius:10px;border:0;background:none;color:var(--tx);font:inherit}.seg .on{background:var(--card);color:var(--ac2);font-weight:700}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.chips button{border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:18px;padding:6px 12px;font:inherit;font-size:14px}.chips .on{background:var(--ac);color:#fff;border-color:var(--ac)}
 .amtv{font-size:32px;font-weight:700;text-align:right;padding:2px 4px;color:var(--ac2)}
-.kp{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.kp button:nth-child(4n){background:var(--ac);color:#fff}.kp button{padding:9px;font:inherit;font-size:19px;border:0;border-radius:12px;background:var(--card);color:var(--tx)}
+.kp{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.kp button:nth-child(4n){background:var(--ac);color:#fff}.kp button[data-k="="]{background:var(--ac2);color:#fff}.kp button{padding:9px;font:inherit;font-size:19px;border:0;border-radius:12px;background:var(--card);color:var(--tx)}
 .leg{display:flex;align-items:center;gap:8px;font-size:14px;padding:6px 0;border-top:1px solid var(--bd)}.leg:first-of-type{border-top:0}.leg i{width:12px;height:12px;border-radius:4px;flex:none}.leg em{margin-left:auto;font-style:normal;font-variant-numeric:tabular-nums}
 .sub{padding-left:20px;font-size:13px;color:var(--mut);display:flex;justify-content:space-between}
 .hide{display:none!important}#login{position:fixed;inset:0;z-index:30;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center}#login img{width:96px;height:96px;border-radius:22px}#login .b{max-width:320px}.warn{color:var(--bad)}svg{max-width:100%;display:block}
@@ -112,7 +112,7 @@ if(ops.includes(k)){if(!a)return a;const l=a.slice(-1);return ops.includes(l)?a.
 if(a.length>=24)return a;if(k==="."){const seg=a.split(/[+−×÷]/).pop();if(seg.includes("."))return a;return a+(seg===""?"0.":".")}return a+k}
 function openForm(t){const f=t?{...t,amt:String(t.amount)}:{type:"out",amt:"",cat:"食品酒水",sub:"",pay:"現金",note:"",date:today()};
 const sh=$("#sheet");sh.classList.remove("hide");
-sh.innerHTML=`<div><div class="seg" id="ty"><button data-v="out">支出</button><button data-v="in">收入</button></div><div style="display:flex;align-items:center;gap:8px"><button data-k="C" style="border:0;border-radius:10px;background:var(--card);color:var(--tx);padding:8px 12px;font:inherit;font-size:14px">清除</button><div style="flex:1"><div class="amtv" id="av"></div><div class="mut" id="avr" style="text-align:right;min-height:16px"></div></div></div><div class="kp" id="kp">${[7,8,9,"÷",4,5,6,"×",1,2,3,"−",0,".","⌫","+"].map(k=>`<button data-k="${k}">${k}</button>`).join("")}</div>
+sh.innerHTML=`<div><div class="seg" id="ty"><button data-v="out">支出</button><button data-v="in">收入</button></div><div style="display:flex;align-items:center;gap:8px"><button data-k="C" style="border:0;border-radius:10px;background:var(--card);color:var(--tx);padding:8px 12px;font:inherit;font-size:14px">清除</button><button data-k="⌫" style="border:0;border-radius:10px;background:var(--card);color:var(--tx);padding:8px 12px;font:inherit;font-size:14px">⌫</button><div style="flex:1"><div class="amtv" id="av"></div><div class="mut" id="avr" style="text-align:right;min-height:16px"></div></div></div><div class="kp" id="kp">${[7,8,9,"÷",4,5,6,"×",1,2,3,"−",0,".","=","+"].map(k=>`<button data-k="${k}">${k}</button>`).join("")}</div>
 <div class="chips" id="mc"></div><div class="chips" id="sc2"></div><div id="bh" style="font-size:13px;margin:2px 2px 4px"></div><div class="chips" id="pc"></div>
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><input id="fn" placeholder="備註" value="${esc(f.note)}"><input id="fd" type="date" value="${esc(f.date)}"></div>
 <div style="display:grid;grid-template-columns:1fr 2fr;gap:8px"><div class="b s" id="fcx">取消</div><div class="b" id="fs">${t?"更新":"儲存"}</div></div>${t?'<div class="b d" id="fx">刪除</div>':""}</div>`;
@@ -129,7 +129,7 @@ sh.onclick=e=>{const d=e.target.closest("button")?.dataset||{};
 if(e.target===sh)return close();
 if(d.v){f.type=d.v;f.sub="";if(d.v==="in")f.cat="收入";else if(f.cat==="收入")f.cat="食品酒水"}
 else if(d.c){f.cat=d.c;f.sub=d.c==="自由花費"?S.role+"自由花費":""}else if(d.s)f.sub=f.sub===d.s?"":d.s;else if(d.p)f.pay=d.p;
-else if(d.k!==undefined){f.amt=keyIn(f.amt,d.k)}
+else if(d.k!==undefined){if(d.k==="="){const r=calc(f.amt);if(/[+−×÷]/.test(f.amt)&&r>0){f.amt=String(r);f.fresh=true}}else{if(f.fresh&&/^[\d.]$/.test(d.k))f.amt="";f.fresh=false;f.amt=keyIn(f.amt,d.k)}}
 else return;paint()};
 $("#fcx").onclick=close;$("#fd").onchange=paint;
 $("#fs").onclick=async()=>{const amount=calc(f.amt);if(!(amount>0))return;const id=f.id||"t"+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
